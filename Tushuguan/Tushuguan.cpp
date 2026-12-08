@@ -1,26 +1,47 @@
-﻿#include <iostream>
-#include "UI.h"
+﻿// ============================================================
+// 面向对象程序设计（C++）课程设计
+// 题目：图书馆借阅管理系统
+//
+// 用到的知识点（对应实验一到实验六）：
+//   实验一 类与对象      —— Date 类、Book 类的 ISBN 校验、构造/析构/三法则
+//   实验二 组合与依赖    —— Library 组合 Resource/Reader，借还函数以引用传参
+//   实验三 继承与派生    —— Resource -> PaperResource -> Book/Magazine，
+//                          Resource -> EResource，Reader -> Student/Postgraduate/Teacher
+//   实验四 多态与虚函数  —— 纯虚函数 + 基类指针容器，借阅规则由子类各自实现
+//   实验五 vector        —— 用 vector<Resource*> / vector<Reader*> 统一管理对象
+//   实验六 输入输出流    —— fstream 保存与读取资源、读者、借阅记录
+//
+// 编译：g++ -std=c++20 -o LibrarySystem *.cpp
+// ============================================================
+#include <iostream>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include "Library.h"
-using namespace std;
+#include "UI.h"
 
-// 程序入口，运行整个系统
 int main() {
-    Library* lib = new Library("我的图书馆");
+#ifdef _WIN32
+    // 让 Windows 控制台按 UTF-8 输出/输入，配合 /utf-8 编译选项避免中文乱码
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
 
-    // ===== 预置几个测试资源，方便一进来就能演示 =====
-    lib->addResource(new Book("B001", "C++程序设计", "谭浩强", "清华大学出版社",
-        "9787302298229", 450, 5, 30));
-    lib->addResource(new Book("B002", "数据结构", "严蔚敏", "清华大学出版社",
-        "9787302147510", 380, 3, 30));
-    lib->addResource(new Magazine("M001", "计算机学报", "中国计算机学会", "计算机学报出版社",
-        "0254-4164", 6, 2026, 2, 14));
+    // Library 是栈对象：离开作用域自动析构，无需 delete
+    Library library("西南科技大学图书馆");
 
-    // ===== 预置几个测试读者：编号 / 密码 =====
-    lib->addReader(new Student("2024001", "张三", "123456", "计算机学院", "2024级"));
-    lib->addReader(new Teacher("T001", "刘老师", "123456", "计算机学院", "副教授"));
+    // 优先从数据文件读取；文件不存在（首次运行）则预置示例数据
+    library.loadAll();
+    if (library.getResourceCount() == 0 && library.getReaderCount() == 0) {
+        library.bootstrapDemoData();
+        std::cout << "首次运行，已生成示例数据。" << std::endl;
+    }
 
-    UI::init(lib);
-    UI::showMain();
-    delete lib;
+    // UI 只持有 Library 的引用，不负责它的生命周期
+    UI ui(library);
+    ui.run();
+
     return 0;
 }

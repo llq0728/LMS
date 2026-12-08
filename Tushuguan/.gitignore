@@ -1,0 +1,24 @@
+# VS 编译产物
+x64/
+Debug/
+Release/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.tlog
+*.lastbuildstate
+*.log
+
+# VS 用户配置
+.vs/
+*.user
+*.suo
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+
+# 备份副本
+*副本*
